@@ -48,7 +48,7 @@ Instead: create a working branch, push the commits to it, then open a pull reque
 | [`gdpr-reviewer`](agents/gdpr-reviewer.md) | Where does this person's data go, and does deleting the account reach it? |
 | [`security-reviewer`](agents/security-reviewer.md) | What can I send that the author did not expect? |
 | [`isolation-reviewer`](agents/isolation-reviewer.md) | Can customer B see something that belongs to customer A? |
-| [`ai-features-reviewer`](agents/ai-features-reviewer.md) | What could a hidden sentence make the model do? |
+| [`ai-features-reviewer`](agents/ai-features-reviewer.md) | What could a hidden sentence make the model do? Follows the OWASP Top 10 for LLM Applications (2026) |
 | [`interface-reviewer`](agents/interface-reviewer.md) | Can I use this screen without a mouse, and understand its errors? |
 | [`readability-reviewer`](agents/readability-reviewer.md) | Could I fix a bug in this code a year from now? |
 | [`reviewer`](agents/reviewer.md) | Is it correct, tested, and only what was asked? It then tries to refute what the others found |
@@ -69,7 +69,7 @@ Eight one-page guides. The AI opens the one it needs, and you can read them too.
 | [`testing.md`](skills/practices/testing.md) | TDD, BDD, which test for what |
 | [`errors.md`](skills/practices/errors.md) | Errors, timeouts, retries, idempotency |
 | [`database.md`](skills/practices/database.md) | Queries, migrations, several customers in one database |
-| [`security.md`](skills/practices/security.md) | OWASP, GDPR, AI features |
+| [`security.md`](skills/practices/security.md) | OWASP, OWASP LLM, GDPR |
 | [`git.md`](skills/practices/git.md) | Small pull requests, commits, how to read a change |
 
 Your project's own rules come first.

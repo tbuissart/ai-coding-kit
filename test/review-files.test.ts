@@ -56,6 +56,14 @@ describe('reviewer subagent file', () => {
   })
 })
 
+describe('AI features reviewer', () => {
+  it('goes through the ten points of the OWASP list, each once and in order', () => {
+    const text = readFileSync(resolve(files, 'agents/ai-features-reviewer.md'), 'utf8')
+    const points = [...text.matchAll(/^- \*\*(LLM\d\d) /gm)].map((match) => match[1])
+    assert.deepEqual(points, ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'].map((n) => `LLM${n}`))
+  })
+})
+
 describe('finish skill file', () => {
   it('declares the command name the install steps give, and a description', () => {
     const fields = header(skill)

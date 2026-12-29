@@ -20,7 +20,8 @@ db.prepare('SELECT * FROM invoices WHERE id = ? AND account_id = ?').get(id, ses
 Collect what you use, say how long you keep it, and make sure that deleting an account reaches every copy. Keep names and
 emails out of the logs: an id is enough to find the problem.
 
-## AI features
+## AI features (OWASP Top 10 for LLM Applications)
 
 What a model reads may hold instructions from a stranger, and a sentence in the prompt will not stop them. Limit what the
-model can do, check its answers against a schema, and ask a person before anything that cannot be undone.
+model can do, check its answers against a schema, and ask a person before anything that cannot be undone. Assume that users can read your prompt: no
+secret in it, and no access rule that exists only there. The `ai-features-reviewer` goes through the ten points.
