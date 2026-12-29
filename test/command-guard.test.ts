@@ -130,6 +130,31 @@ describe('secrets files through a shell command', () => {
     })
   }
 
+  const codeWithKeyProperties = [
+    "node --input-type=module <<'EOF'\nfor (const o of orders) console.log(o.key, shop?.owner.key)\nEOF",
+    "cat > src/menu.ts <<'EOF'\nif (event.key === 'Enter') open()\nEOF",
+    'node -e "console.log(Object.entries(a).map((e) => e.key))"',
+  ]
+  for (const command of codeWithKeyProperties) {
+    it(`lets the property of ${JSON.stringify(command)} go`, () => {
+      assert.equal(bash(command).status, PASSED)
+    })
+  }
+
+  const codeOpeningKeyFiles = [
+    "node <<'EOF'\nconsole.log(readFileSync('server.key', 'utf8'))\nEOF",
+    "bash <<'EOF'\ncat server.key\nEOF",
+    "cat > server.key <<'EOF'\nabc\nEOF",
+    "cat <<'EOF' > notes.txt\nabc\nEOF\ncat server.key",
+    "node -e \"readFileSync('certs/server.key')\"",
+    "node <<'EOF'\nreadFileSync('.env')\nEOF",
+  ]
+  for (const command of codeOpeningKeyFiles) {
+    it(`refuses ${JSON.stringify(command)}`, () => {
+      assert.equal(bash(command).status, REFUSED)
+    })
+  }
+
   for (const command of ['cat server.key', 'grep -n PRIVATE certs/server.pem']) {
     it(`refuses \`${command}\``, () => {
       assert.equal(bash(command).status, REFUSED)

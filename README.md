@@ -17,7 +17,9 @@ The AI changes `invoice.ts` and wants to stop there. The hook sends it back:
 ```
 Not done yet: invoice.ts changed and no passing test run came after it.
 Run the project's tests as one plain command (no pipe, no ";": they hide the result),
-and fix what fails.
+and fix what your change broke.
+If a failure needs a decision, or a change nobody asked for, leave it red, say so to the
+developer and stop.
 ```
 
 It tries to push straight to `main`:

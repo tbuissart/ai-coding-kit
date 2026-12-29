@@ -14,7 +14,8 @@
 // It does not: understand a whole shell. It reads the command as text, so a script, an alias, a variable that
 // holds a path, `find -delete` or an encoded command get around it. It catches mistakes, not a determined detour.
 // A search over a whole folder (Grep, grep -r) still reads the secrets files in it. And a word that only looks like
-// a key file is refused too (`echo event.key`), except the pattern of a search tool (`grep event.key src`).
+// a key file is refused too (`echo event.key`), except the pattern of a search tool (`grep event.key src`) and a
+// property in code (`node -e "..."`, a here-document), where only a quoted name is taken for a file.
 //
 // The kit installs it (hooks/hooks.json). To use it alone, copy this file to .claude/hooks/ and declare it as a
 // PreToolUse hook in .claude/settings.json (Claude Code 2.1.139 or later: an older version does not read `args`,
@@ -30,6 +31,11 @@ const READABLE_ENV_FILES = ['.env.example', '.env.sample']
 const SECRET_NAME = /^(\.env([._-].*)?|.*\.(pem|key|p12|pfx)|id_(rsa|dsa|ecdsa|ed25519)|credentials\.json)$/
 const DELETE_COMMANDS = ['rm', 'rmdir', 'rd', 'del', 'erase', 'ri', 'remove-item']
 const SEARCH_TOOLS = ['grep', 'egrep', 'fgrep', 'rg', 'jq', 'sed', 'awk']
+// `event.key` in code is a property. A file name stands between quotes there, or after a slash: `'certs/server.key'`.
+const KEY_PROPERTY = /(?<![\w$."'`/\\-])[A-Za-z_$][\w$]*(\??\.[\w$]+)*\??\.key\b(?![\w."'`/\\-])/g
+const HERE_DOCUMENT = /^(.*<<-?[ ]*(["']?)(\w+)\2.*\n)([\s\S]*?\n)(?=\s*\3[ ]*$)/gm
+const RUNS_A_SHELL = /\b(ba|z|da|k)?sh\b|\bpwsh\b|\bpowershell\b/
+const INLINE_CODE = /\b(node|bun|python3?|ruby|perl)\s+(-\S+\s+)*(-p?[epc]|--eval|--print)\s+("(\\.|[^"\\])*"|'[^']*')/g
 // A Git setting written to switch a guard off: `git config core.hooksPath /dev/null`, `git -c commit.gpgsign=false`.
 const GUARD_OFF = /(-c|config) .*(core\.hookspath[= ]\S|commit\.gpgsign[= ](false|0|no|off))|unset\S* core\.hookspath/i
 // Short flags of `git commit` grouped around -n (--no-verify), none taking a value but the last: `git commit -anm`.
@@ -56,6 +62,17 @@ function isSecretFile(path) {
   // Windows opens `.env.` and `.env ` as `.env`, and `cat .env*` reaches it too.
   const name = lastSegment(path).toLowerCase().replace(/[.*? ]+$/, '')
   return SECRET_NAME.test(name) && !READABLE_ENV_FILES.includes(name)
+}
+
+// Takes the `.key` properties out of the code a command carries. The text of a here-document given to a shell stays:
+// there, `cat server.key` does open a file.
+function withoutKeyProperties(commandLine) {
+  const clean = (code) => code.replace(KEY_PROPERTY, 'property')
+  return commandLine
+    .replace(HERE_DOCUMENT, (all, opening, _quote, _end, body) =>
+      RUNS_A_SHELL.test(opening) ? all : opening + clean(body),
+    )
+    .replace(INLINE_CODE, clean)
 }
 
 // Splits a command line into simple commands, each a list of words. Quotes group a word, then are dropped.
@@ -155,7 +172,7 @@ function checkGit(words, dir, projectRoot) {
 
 function checkShell(commandLine, cwd, projectRoot) {
   let dir = cwd
-  for (const words of simpleCommands(commandLine)) {
+  for (const words of simpleCommands(withoutKeyProperties(commandLine))) {
     const { name, args } = program(words)
     // The first argument of a search tool that is not an option is its pattern: text, not a file to open.
     const pattern = SEARCH_TOOLS.includes(name) ? args.find((arg) => !arg.startsWith('-')) : undefined

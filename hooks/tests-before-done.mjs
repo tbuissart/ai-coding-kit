@@ -77,7 +77,9 @@ function handle(input) {
     }
     return (
       `Not done yet: ${changed} changed and no passing test run came after it.\n` +
-      'Run the project\'s tests as one plain command (no pipe, no ";": they hide the result), and fix what fails.\n' +
+      'Run the project\'s tests as one plain command (no pipe, no ";": they hide the result), ' +
+      'and fix what your change broke.\n' +
+      'If a failure needs a decision, or a change nobody asked for, leave it red, say so to the developer and stop.\n' +
       'If there are no tests, or they cannot run here, say so clearly to the developer.'
     )
   }

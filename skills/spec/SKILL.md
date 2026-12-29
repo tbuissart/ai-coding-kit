@@ -38,4 +38,4 @@ Write `docs/specs/<short-name>.md`, one page at most, in the team's language:
 Show the "To decide" list and wait. The code starts when the developer has answered it and agreed to the examples.
 Write each answer in the file with the name of the person and the date.
 
-Then build one example at a time: the failing test, the code, the test passing.
+Then open the guide of the `practices` skill that fits, and build one example at a time: the failing test, the code, the test passing.
