@@ -2,7 +2,7 @@
 
 You ask for a feature. The AI writes it, says "done, everything works", and the tests never ran.
 
-This kit for Claude Code adds five skills, seven reviewers and two hooks that change how that goes.
+This kit for Claude Code adds six skills, seven reviewers and two hooks that change how that goes.
 
 ```
 /plugin install kit --marketplace tbuissart/ai-coding-kit
@@ -36,6 +36,7 @@ Instead: create a working branch, push the commits to it, then open a pull reque
 | `/kit:fix-bug` | something is broken | A failing test, the cause in one sentence, one fix |
 | `/kit:finish` | a task looks done | The tests run, the reviewers attack the change, and you read what was not verified |
 | `/kit:adr` | a choice later code will depend on | An Architecture Decision Record: the options compared, who decided, why. [See an example](examples/0007-separate-customers-in-the-database.md) |
+| `/kit:practices` | while writing code | The guide for the work at hand, [see below](#best-practices) |
 | `/kit:try-tool` | a new AI tool comes out | A trial with an end date, then keep or drop |
 
 ## Reviewers
@@ -56,6 +57,23 @@ None of them can change a file. They help you find mistakes. They don't replace 
 
 A full `/kit:finish` takes time and quota: on a small test project that touched all six subjects, it launched twelve agents and ran for about seven minutes, fixes included. Keep it for real changes, not for a typo.
 
+## Best practices
+
+Eight one-page guides. The AI opens the one it needs, and you can read them too.
+
+| Guide | What is in it |
+|:--|:--|
+| [`simplicity.md`](skills/practices/simplicity.md) | KISS, YAGNI, DRY |
+| [`clean-code.md`](skills/practices/clean-code.md) | Clean code, SOLID |
+| [`architecture.md`](skills/practices/architecture.md) | DDD, hexagonal and clean architecture |
+| [`testing.md`](skills/practices/testing.md) | TDD, BDD, which test for what |
+| [`errors.md`](skills/practices/errors.md) | Errors, timeouts, retries, idempotency |
+| [`database.md`](skills/practices/database.md) | Queries, migrations, several customers in one database |
+| [`security.md`](skills/practices/security.md) | OWASP, GDPR, AI features |
+| [`git.md`](skills/practices/git.md) | Small pull requests, commits, how to read a change |
+
+Your project's own rules come first.
+
 ## Hooks
 
 They run on their own, whatever the AI remembers.
@@ -75,7 +93,7 @@ Both read commands as text. A script or an alias can get around them, so keep yo
 
 ## Why it is built this way
 
-[The practices behind the kit](docs/practices.md): twelve habits, why each one matters, and what holds it in place.
+[The method behind the kit](docs/practices.md): twelve habits, why each one matters, and what holds it in place.
 
 ## Change it
 
