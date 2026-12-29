@@ -1,0 +1,12 @@
+{
+  "name": "tbuissart",
+  "description": "Skills and hooks for teams that code with AI",
+  "owner": { "name": "Thomas Buissart" },
+  "plugins": [
+    {
+      "name": "kit",
+      "source": "./",
+      "description": "Write the request first, run the tests before saying done, stop on sensitive choices."
+    }
+  ]
+}
