@@ -1,4 +1,6 @@
-# The practices behind the kit
+# The method behind the kit
+
+How to work with an AI. For how to write the code itself, see the [eight guides](../skills/practices/SKILL.md).
 
 An instruction can be missed. Whenever a script can hold a practice, the kit uses a script.
 

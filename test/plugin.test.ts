@@ -36,6 +36,13 @@ describe('the plugin', () => {
     })
   }
 
+  for (const guide of readdirSync(join(root, 'skills/practices')).filter((file) => file !== 'SKILL.md')) {
+    it(`lists the guide ${guide} in the practices skill and in the README`, () => {
+      assert.ok(text('skills/practices/SKILL.md').includes(`](${guide})`))
+      assert.ok(text('README.md').includes(`](skills/practices/${guide})`))
+    })
+  }
+
   for (const skill of readdirSync(join(root, 'skills'))) {
     it(`gives the skill ${skill} its folder name and a description`, () => {
       const [, header = ''] = text(`skills/${skill}/SKILL.md`).split(/^---$/m)
