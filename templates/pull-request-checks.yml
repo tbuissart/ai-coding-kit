@@ -1,0 +1,188 @@
+# Two checks on every pull request, with no account, no licence key and no paid service:
+#   1. no secret (a key, a token, a password) in the commits the pull request adds, read by Gitleaks;
+#   2. no dependency with a known high or critical vulnerability, read by your package manager's own audit
+#      (npm, pnpm or Yarn). Every lockfile of the repository is audited, wherever it sits; a package.json
+#      with no lockfile in its folder or in a folder above it fails the check, with the way to fix it.
+#
+# Install: save this file as .github/workflows/pull-request-checks.yml, open a pull request, then make the two
+# checks required on your main branch (Settings, Branches). Until they are required, a red check does not stop a
+# merge. On a private repository, making a check required needs a paid GitHub plan (Pro, Team or Enterprise):
+# until then a red check shows but does not stop a merge.
+#
+# The workflow reads the repository and writes nothing: read-only token, no credential kept after the checkout,
+# actions pinned by commit, no value of the pull request written into a command. Keep it that way: never give a
+# secret to these jobs, they run the code of the pull request (its package manager settings).
+# A pull request that edits this file can switch a check off: read such a change before you merge it. Read as
+# closely one that edits what the audit obeys: .npmrc, .yarnrc.yml, .pnpmfile.cjs, "packageManager" in package.json.
+# A lockfile deleted while its package.json stays fails the check, unless another lockfile sits in a folder above.
+name: Pull request checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: No secret added
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Gitleaks itself (MIT licence), not its GitHub action, which asks an organization for a licence key.
+      # To update: take both values from the release page, the hash from its checksums file.
+      GITLEAKS_VERSION: '8.30.1'
+      GITLEAKS_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+      # The commits of the pull request: given to the script as values, never as code.
+      FROM: ${{ github.event.pull_request.base.sha }}
+      TO: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+          printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks.toml"
+      - name: Scan the new commits
+        run: |
+          # Default rules only, written outside the repository: a .gitleaks.toml, a .gitleaksignore or a
+          # gitleaks:allow comment brought by the pull request switches nothing off. The ignore list is removed
+          # from this copy, never from the repository. A merge commit shows only what was typed while merging.
+          rm -f .gitleaksignore
+          "$RUNNER_TEMP/gitleaks" git --redact --verbose --no-banner --exit-code 1 \
+            --config "$RUNNER_TEMP/gitleaks.toml" --ignore-gitleaks-allow \
+            --log-opts="--diff-merges=remerge $FROM..$TO" .
+
+  dependencies:
+    name: No dependency with a known vulnerability
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Node 24 ships Corepack, which fetches pnpm or Yarn and checks the registry's signature on what it fetches.
+      NODE_VERSION: '24'
+      # Used only when package.json names no version in its "packageManager" field.
+      FALLBACK_PNPM: '12.30.1'
+      FALLBACK_YARN: '4.19.0'
+      FALLBACK_YARN_CLASSIC: '1.22.22'
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+    steps:
+      # The pull request as it would be once merged: the lockfiles the main branch would hold.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: lockfiles
+        name: Look for JavaScript lockfiles
+        run: |
+          # Every lockfile and every package.json of the repository, installed packages aside. The lists are kept
+          # outside the repository, one path after another, split by a null byte: a folder name cannot forge one.
+          search() {
+            find . \( -name node_modules -o -name .git \) -prune -o "$@" -print0
+          }
+          search \( -name pnpm-lock.yaml -o -name yarn.lock -o -name package-lock.json -o -name npm-shrinkwrap.json \) \
+            > "$RUNNER_TEMP/lockfiles"
+          search -name package.json > "$RUNNER_TEMP/manifests"
+          mapfile -d '' lockfiles < "$RUNNER_TEMP/lockfiles"
+          mapfile -d '' manifests < "$RUNNER_TEMP/manifests"
+
+          # A package.json is covered by a lockfile in its own folder or in a folder above it (a workspace).
+          covered() {
+            local lockfile
+            for lockfile in "${lockfiles[@]}"; do
+              case "$1" in
+                "${lockfile%/*}"/*) return 0 ;;
+              esac
+            done
+            return 1
+          }
+
+          uncovered=0
+          for manifest in "${manifests[@]}"; do
+            if ! covered "$manifest"; then
+              echo "No lockfile for $manifest: its dependencies cannot be checked." \
+                | tee -a "$GITHUB_STEP_SUMMARY"
+              uncovered=1
+            fi
+          done
+          if [ "$uncovered" -ne 0 ]; then
+            echo "For each package.json named above: run your package manager's install (npm install, pnpm install" \
+              "or yarn install) in its folder, then commit the lockfile it creates (package-lock.json," \
+              "pnpm-lock.yaml or yarn.lock)." \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if [ "${#lockfiles[@]}" -eq 0 ]; then
+            echo "No package.json and no JavaScript lockfile in the repository (pnpm-lock.yaml, yarn.lock," \
+              "package-lock.json): no dependency was checked." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "count=${#lockfiles[@]}" >> "$GITHUB_OUTPUT"
+      - if: steps.lockfiles.outputs.count != '0'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          # No cache shared with the other runs of the repository: this job reads a pull request.
+          package-manager-cache: false
+      - if: steps.lockfiles.outputs.count != '0'
+        name: Audit the dependencies
+        run: |
+          # The version package.json asks for when it names one, the version pinned above otherwise.
+          manager() {
+            local name="$1" fallback="$2"
+            shift 2
+            if grep -qs '"packageManager"' package.json; then
+              corepack "$name" "$@"
+            else
+              corepack "$name@$fallback" "$@"
+            fi
+          }
+
+          # One lockfile, read from its own folder by the package manager it belongs to.
+          audit() {
+            local status=0
+            case "$1" in
+              pnpm-lock.yaml)
+                manager pnpm "$FALLBACK_PNPM" audit --audit-level high || status=$?
+                ;;
+              yarn.lock)
+                if grep -q '^__metadata:' yarn.lock; then
+                  # Yarn 2 and later.
+                  manager yarn "$FALLBACK_YARN" npm audit --all --recursive --severity high || status=$?
+                else
+                  # Yarn 1 adds up what it found in its exit code: 8 for high, 16 for critical. Below 8, nothing
+                  # at these levels, if the audit ran to its summary line: a crash exits with 1 too.
+                  local log="$RUNNER_TEMP/yarn-audit.log"
+                  manager yarn "$FALLBACK_YARN_CLASSIC" audit --level high > "$log" 2>&1 || status=$?
+                  cat "$log"
+                  if [ "$status" -lt 8 ] && grep -q 'vulnerabilities found' "$log"; then
+                    status=0
+                  fi
+                fi
+                ;;
+              *)
+                npm audit --audit-level=high || status=$?
+                ;;
+            esac
+            return "$status"
+          }
+
+          mapfile -d '' lockfiles < "$RUNNER_TEMP/lockfiles"
+          failed=0
+          for lockfile in "${lockfiles[@]}"; do
+            echo "File read: $lockfile" | tee -a "$GITHUB_STEP_SUMMARY"
+            if ! (cd "${lockfile%/*}" && audit "${lockfile##*/}"); then
+              echo "$lockfile: a dependency has a known high or critical vulnerability, or the audit could not" \
+                "run. The details are in the log of this step." | tee -a "$GITHUB_STEP_SUMMARY"
+              failed=1
+            fi
+          done
+
+          if [ "$failed" -ne 0 ]; then
+            exit 1
+          fi
+          echo "No known high or critical vulnerability." | tee -a "$GITHUB_STEP_SUMMARY"
