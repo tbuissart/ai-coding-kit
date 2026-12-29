@@ -59,7 +59,7 @@ A full `/kit:finish` takes time and quota: on a small test project that touched 
 
 ## Best practices
 
-Eight one-page guides, with examples. The AI opens the one it needs, and you can read them too.
+Eight one-page guides. The AI opens the one it needs, and you can read them too.
 
 | Guide | What is in it |
 |:--|:--|
@@ -72,7 +72,7 @@ Eight one-page guides, with examples. The AI opens the one it needs, and you can
 | [`security.md`](skills/practices/security.md) | OWASP, GDPR, AI features |
 | [`git.md`](skills/practices/git.md) | Small pull requests, commits, how to read a change |
 
-Each one also says when not to apply it. Your project's own rules come first.
+Your project's own rules come first.
 
 ## Hooks
 
