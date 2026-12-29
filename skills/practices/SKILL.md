@@ -1,12 +1,15 @@
 ---
 name: practices
-description: Short guides on the practices to follow while writing or reviewing code - KISS, YAGNI, DRY, clean code, SOLID, DDD, hexagonal and clean architecture, TDD, error handling, database, security, Git. Use before writing more than a few lines of code, when choosing how to structure something, or when someone asks which practice applies.
+description: Read this before you write or change code, even when nobody names a practice. A new feature or a change in behaviour goes through the spec skill first, and this one comes when the code starts. It points to the one-page guide for the work at hand (tests, errors and outside calls, database, security and personal data, structure, clean code, simplicity, Git). Also use when someone asks which practice applies.
 argument-hint: <a subject, or nothing>
 ---
 
 # Practices
 
 The subject: $ARGUMENTS
+
+A new feature, or a change in behaviour of more than a few lines, and no specification the developer agreed to? Use the
+`spec` skill first and come back here when the code starts.
 
 Open the guide the work calls for, one or two at most, and only when you need it.
 

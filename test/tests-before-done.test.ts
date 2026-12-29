@@ -45,6 +45,7 @@ describe('stopping after a change', () => {
     const { status, stderr } = session.stop()
     assert.equal(status, SENT_BACK)
     assert.match(stderr, /invoice\.ts changed and no passing test run came after it/)
+    assert.match(stderr, /needs a decision, or a change nobody asked for, leave it red/)
   })
 
   it('lets the AI stop once the tests have passed', () => {
