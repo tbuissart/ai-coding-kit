@@ -1,6 +1,7 @@
 # Security
 
-Start from the **OWASP Top 10**. In practice, most mistakes in day-to-day code are these:
+Start from the [OWASP Top 10](https://top10.owasp.org/2025). The `security-reviewer` goes through the ten points. While
+you write, keep these in mind:
 
 - **Access checked on the server, on every request**: who is asking, and is this row theirs? A hidden button protects
   nothing.

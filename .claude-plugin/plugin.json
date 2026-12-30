@@ -1,7 +1,7 @@
 {
   "name": "kit",
   "description": "Skills, hooks and expert reviewers (GDPR, security, customer isolation...) for teams that code with AI: write the request first, run the tests before saying done, stop on sensitive choices.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "author": { "name": "Thomas Buissart", "url": "https://github.com/tbuissart" },
   "repository": "https://github.com/tbuissart/ai-coding-kit",
   "license": "MIT",

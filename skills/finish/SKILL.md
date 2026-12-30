@@ -61,7 +61,7 @@ findings.
 | The change touches | Expert |
 |:--|:--|
 | data about a person: collected, stored, logged, sent, deleted | `gdpr-reviewer` |
-| a route, a form, a session, a right, a file, a dependency, a setting | `security-reviewer` |
+| a route, a form, a session, a right, a file, a query, a dependency, a build or server setting, a log, the handling of an error | `security-reviewer` |
 | a query, a file, a cache or a job, in an application several customers share | `isolation-reviewer` |
 | a prompt, a model call, a tool given to a model, a model answer | `ai-features-reviewer` |
 | a page, a form, a message shown to people, a style | `interface-reviewer` |

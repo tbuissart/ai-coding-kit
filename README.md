@@ -48,7 +48,7 @@ Instead: create a working branch, push the commits to it, then open a pull reque
 | Reviewer | The question it asks |
 |:--|:--|
 | [`gdpr-reviewer`](agents/gdpr-reviewer.md) | Where does this person's data go, and does deleting the account reach it? |
-| [`security-reviewer`](agents/security-reviewer.md) | What can I send that the author did not expect? |
+| [`security-reviewer`](agents/security-reviewer.md) | What can I send that the author did not expect? Follows the OWASP Top 10 (2025) |
 | [`isolation-reviewer`](agents/isolation-reviewer.md) | Can customer B see something that belongs to customer A? |
 | [`ai-features-reviewer`](agents/ai-features-reviewer.md) | What could a hidden sentence make the model do? Follows the OWASP Top 10 for LLM Applications (2026) |
 | [`interface-reviewer`](agents/interface-reviewer.md) | Can I use this screen without a mouse, and understand its errors? |
